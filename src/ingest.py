@@ -1,7 +1,6 @@
-import csv
-import requests
 import time
-import json
+import requests
+from bs4 import BeautifulSoup
 
 API_PREFIX = "https://www.gov.uk/api/content"
 
@@ -23,7 +22,7 @@ def fetch_page(page_url: str) -> dict:
 def extract_sections(data: dict, page_url: str) -> list[dict]:
     title = data.get("title", "")
     details = data.get("details", {})
-    document_type = data.get("document_type", "")
+    # document_type = data.get("document_type", "")
     sections = []
 
     parts = details.get("parts")
@@ -41,7 +40,31 @@ def extract_sections(data: dict, page_url: str) -> list[dict]:
     return sections
 
 
+def clean_html(html: str) -> str:
+    text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True)
+    return text
+
+
+def chunk_text(text: str, size: int, overlap: int) -> list[str]:
+    if overlap >= size:
+        raise ValueError(
+            f"overlap ({overlap}) must be smaller than size ({size})")
+    chunks = []
+    words = text.split()
+
+    for start in range(0, len(words), size-overlap):
+        chunks.append(" ".join(words[start: size + start]))
+        if start + size >= len(words):
+            break
+
+    return chunks
+
+
+test_chunk4 = "a b c d e f g h i j k"
+test_chunk5 = ""
+test_chunk6 = "a b c"
+
 if __name__ == "__main__":
-    data = fetch_page("https://www.gov.uk/tax-on-pension")
-    for s in extract_sections(data, "https://www.gov.uk/tax-on-pension"):
-        print(s["url"], "|", s["title"], "|", len(s["html"]), "characters")
+    print(chunk_text(test_chunk4, 5, 2))
+    print(chunk_text(test_chunk5, 5, 2))
+    print(chunk_text(test_chunk6, 5, 5))
