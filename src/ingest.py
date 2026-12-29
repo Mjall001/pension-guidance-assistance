@@ -1,6 +1,10 @@
 import time
 import requests
+import chromadb
+import csv
+from config import CHUNK_SIZE, CHUNK_OVERLAP
 from bs4 import BeautifulSoup
+
 
 API_PREFIX = "https://www.gov.uk/api/content"
 
@@ -60,11 +64,37 @@ def chunk_text(text: str, size: int, overlap: int) -> list[str]:
     return chunks
 
 
-test_chunk4 = "a b c d e f g h i j k"
-test_chunk5 = ""
-test_chunk6 = "a b c"
+def main() -> None:
+    client = chromadb.PersistentClient(path="chroma_db")
+    collection = client.get_or_create_collection(
+        name="govuk",
+        configuration={"hnsw": {"space": "cosine"}},)
+    metadatas = []
+    ids = []
+    documents = []
+
+    with open("data/sources.csv", "r", encoding='utf-8', newline="") as csv_file:
+
+        for row in csv.DictReader(csv_file):
+            data = fetch_page(row["URL"])
+            sections = extract_sections(data, row["URL"])
+            # time.sleep(0.5)
+            for section in sections:
+
+                text = clean_html(section["html"])
+                chunks = chunk_text(text, CHUNK_SIZE, CHUNK_OVERLAP)
+                for i, chunk in enumerate(chunks):
+                    ids.append(section["url"]+"#"+str(i))
+                    documents.append(chunk)
+                    metadatas.append({"url": section["url"],
+                                      "title": section["title"],
+                                      "date_retrieved": row["Date_Retrieved"],
+                                      })
+
+        collection.upsert(ids=ids, documents=documents, metadatas=metadatas)
+        print(collection.count())
+    return None
+
 
 if __name__ == "__main__":
-    print(chunk_text(test_chunk4, 5, 2))
-    print(chunk_text(test_chunk5, 5, 2))
-    print(chunk_text(test_chunk6, 5, 5))
+    main()
