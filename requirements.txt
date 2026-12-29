@@ -77,7 +77,7 @@ rpds-py==2026.9.1
 shellingham==1.5.4
 soupsieve==4.1.6
 tenacity==9.2.1
-tokenizers==1.0.0
+tokenizers==0.23.3
 tomlkit==0.12.3
 tqdm==4.70.2
 truststore==0.10.5
