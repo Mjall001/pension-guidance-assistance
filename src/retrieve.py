@@ -1,8 +1,6 @@
 import argparse
-
 import chromadb
-
-from config import TOP_K
+from src.config import TOP_K
 
 
 def retrieve(question: str, k: int = TOP_K) -> list[dict]:

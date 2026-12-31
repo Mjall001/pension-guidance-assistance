@@ -1,5 +1,5 @@
 import os
-from llm_client import get_openai_client
+from src.llm_client import get_openai_client
 
 
 def main() -> None:

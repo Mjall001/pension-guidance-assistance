@@ -2,7 +2,7 @@ import time
 import requests
 import chromadb
 import csv
-from config import CHUNK_SIZE, CHUNK_OVERLAP
+from src.config import CHUNK_SIZE, CHUNK_OVERLAP
 from bs4 import BeautifulSoup
 
 
