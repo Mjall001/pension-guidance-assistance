@@ -4,6 +4,8 @@ import pytest
 
 from src.ingest import chunk_text
 
+from src.ingest import extract_sections
+
 LONG_TEXT = " ".join(f"w{i}" for i in range(1200))
 NO_TEXT = ""
 
@@ -53,3 +55,10 @@ def test_bad_overlap_raises(size, overlap):
 def test_no_redundant_last_chunk():
     chunks = chunk_text("a b c d e f g h i j k", 5, 2)
     assert chunks == ["a b c d e", "d e f g h", "g h i j k"]
+
+
+def test_extract_body_only_page():
+    data = {"title": "VAT rates", "details": {"body": "<p>Rates</p>"}}
+    sections = extract_sections(data, "https://www.gov.uk/vat-rates")
+    assert sections == [{"url": "https://www.gov.uk/vat-rates",
+                         "title": "VAT rates", "html": "<p>Rates</p>"}]
