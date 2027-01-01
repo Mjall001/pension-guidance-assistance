@@ -1,8 +1,9 @@
 import os
+from functools import cache
 from dotenv import load_dotenv
 from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 from openai import OpenAI
-from functools import cache
+from src.config import MAX_OUTPUT_TOKENS
 load_dotenv()
 
 
@@ -26,8 +27,10 @@ def generate(instructions: str, prompt: str) -> str:
         model=deployment,
         instructions=instructions,
         input=prompt,
-        max_output_tokens=468,
+        max_output_tokens=MAX_OUTPUT_TOKENS,
         temperature=0.2,
+
+        # default for gpt-4.1-mini-2025-04-14 is medium
         text={"verbosity": "medium"}
     )
     return response.output_text

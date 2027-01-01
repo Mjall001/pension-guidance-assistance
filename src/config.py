@@ -1,5 +1,6 @@
 CHUNK_SIZE = 500
 CHUNK_OVERLAP = 50
 
-
 TOP_K = 3
+
+MAX_OUTPUT_TOKENS = 500  # About 350 words
