@@ -26,7 +26,6 @@ def fetch_page(page_url: str) -> dict:
 def extract_sections(data: dict, page_url: str) -> list[dict]:
     title = data.get("title", "")
     details = data.get("details", {})
-    # document_type = data.get("document_type", "")
     sections = []
 
     parts = details.get("parts")
@@ -38,7 +37,11 @@ def extract_sections(data: dict, page_url: str) -> list[dict]:
                 "html": part.get("body"),
             })
     elif details.get("body"):
-        sections.append("body", "")
+        sections.append({
+            "url": page_url,
+            "title": title,
+            "html": details.get("body"),
+        })
     else:
         print(f"Warning: no text found at {page_url}, skipping")
     return sections
@@ -78,7 +81,6 @@ def main() -> None:
         for row in csv.DictReader(csv_file):
             data = fetch_page(row["URL"])
             sections = extract_sections(data, row["URL"])
-            # time.sleep(0.5)
             for section in sections:
 
                 text = clean_html(section["html"])
@@ -93,7 +95,6 @@ def main() -> None:
 
         collection.upsert(ids=ids, documents=documents, metadatas=metadatas)
         print(collection.count())
-    return None
 
 
 if __name__ == "__main__":
