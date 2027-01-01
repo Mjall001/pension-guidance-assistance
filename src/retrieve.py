@@ -16,7 +16,6 @@ def retrieve(question: str, k: int = TOP_K) -> list[dict]:
                               "distance": distance})
     sorted_results = sorted(top_k_results,
                             key=lambda item: item["distance"])
-    # print(sorted_results)
     return sorted_results
 
 
@@ -25,12 +24,10 @@ def main() -> None:
         description="Search the GOV.UK pension index")
     parser.add_argument("question", help="the question to search for")
     args = parser.parse_args()
-    retrieve(args.question)
     for n, result in enumerate(retrieve(args.question), start=1):
         print(f"[{n}] distance {result['distance']:.2f}  {result['title']}")
         print("URL: ", result["url"])
         print(f"text: {result['text'][:200]}")
-    return None
 
 
 if __name__ == "__main__":
